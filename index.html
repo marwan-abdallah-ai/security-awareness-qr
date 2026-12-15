@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Security awareness simulation</title>
+<meta name="claude:search" content="A short, red, terminal-style security awareness simulation that pretends the visitor's phone is being hacked after scanning a QR code. It shows the visitor's device type, a takeover progress bar and a 'you have been hacked' screen, then reveals it was a harmless demo with QR safety tips. Similar to a phishing simulation or prank hacker screen.">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Archivo:wdth,wght@112,800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--red:#ff2020;--bg:#0a0000}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--red);font:15px/1.5 "Share Tech Mono",ui-monospace,monospace;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  padding:max(20px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+  overflow-y:auto;-webkit-overflow-scrolling:touch}
+.scr.on{display:flex}
+.box{width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px}
+h2{font:800 clamp(22px,7vw,32px)/1.05 Archivo,sans-serif;font-stretch:112%;margin:0;text-align:center}
+
+#gate{background:#f4f5f7;color:#222;font-family:Inter,system-ui,sans-serif;text-align:center}
+#gate .doc{width:72px;height:90px;border-radius:10px;background:#fff;box-shadow:0 6px 24px #0002;position:relative}
+#gate .doc::before{content:"";position:absolute;inset:16px 14px auto;height:5px;background:#d0d4da;box-shadow:0 12px 0 #d0d4da,0 24px 0 #d0d4da,0 36px 0 #e3e6ea}
+#gate h1{font-size:21px;margin:0}
+#gate p{margin:0;color:#666;font-size:15px}
+#gate button{font:600 17px Inter,sans-serif;background:#1a73e8;color:#fff;border:0;border-radius:999px;padding:14px 34px;min-height:50px;width:min(100%,280px);cursor:pointer}
+
+#log{white-space:pre-wrap;word-break:break-word;font-size:15px;text-shadow:0 0 6px #ff000080}
+#log .w{color:#fff}
+.cur::after{content:"█";animation:bl .6s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+
+.cards{display:grid;grid-template-columns:1fr;gap:8px}
+.card{display:flex;justify-content:space-between;gap:12px;border:1px solid #6a0a0a;background:#1a0000;padding:12px 14px;border-radius:8px;opacity:0;transform:translateY(6px);transition:.25s}
+.card.on{opacity:1;transform:none}
+.card b{font-weight:400;color:#ff8080}
+.card span{color:#fff;text-align:right}
+
+#pct{font:800 clamp(48px,16vw,64px)/1 Archivo,sans-serif;color:#fff;text-align:center}
+.bar{height:16px;border:2px solid var(--red);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red)}
+#steal div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #4a0000;padding:6px 0}
+#steal em{font-style:normal;color:#fff}
+
+#boom{background:var(--red);color:#000;text-align:center;transition:background .15s,color .15s}
+#boom.inv{background:#000;color:var(--red)}
+#boom svg{width:min(40vw,160px);height:auto;fill:currentColor}
+#boom h1{font:800 clamp(40px,13vw,72px)/.95 Archivo,sans-serif;font-stretch:112%;margin:0}
+#boom p{font-size:16px;margin:0;font-weight:700}
+
+#reveal{background:#0b0d10;color:#eef;font-family:Inter,system-ui,sans-serif;justify-content:flex-start}
+#reveal .box{padding-block:12px}
+#reveal h1{font:800 clamp(28px,8vw,40px)/1.08 Archivo,sans-serif;font-stretch:112%;margin:0;color:#fff}
+#reveal h1 em{font-style:normal;color:#3ddc84}
+#reveal p{margin:0;font-size:16px;color:#c9cdd6}
+#reveal ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+#reveal li{background:#151a21;border-left:4px solid var(--red);padding:12px 14px;border-radius:6px;font-size:15px}
+#reveal li b{color:#fff}
+
+#flash{position:fixed;inset:0;background:#f00;opacity:0;pointer-events:none;z-index:9}
+.glitch{animation:gl .2s steps(2) 2}
+@keyframes gl{50%{transform:translate(-4px,2px) skewX(4deg)}}
+@media(prefers-reduced-motion:reduce){.glitch,.cur::after{animation:none}#boom{transition:none}}
+</style>
+</head>
+<body>
+<div id="flash"></div>
+
+<section id="gate" class="scr on">
+  <div class="doc"></div>
+  <h1>Shared document</h1>
+  <p>Tap below to open the file.</p>
+  <button id="go">Open document</button>
+  <p style="font-size:13px">Sound on for the best experience</p>
+</section>
+
+<section id="term" class="scr"><div class="box"><div id="log"></div></div></section>
+
+<section id="info" class="scr"><div class="box">
+  <h2>DEVICE IDENTIFIED</h2>
+  <div class="cards" id="cards"></div>
+</div></section>
+
+<section id="take" class="scr"><div class="box">
+  <h2>TAKING CONTROL</h2>
+  <div id="pct">0%</div>
+  <div class="bar"><i id="fill"></i></div>
+  <div id="steal"></div>
+</div></section>
+
+<section id="boom" class="scr">
+  <svg viewBox="0 0 200 220" aria-hidden="true"><path d="M58 96V62a42 42 0 0 1 82-13l-17 7a24 24 0 0 0-47 6v34z"/><path fill-rule="evenodd" d="M40 96h120a12 12 0 0 1 12 12v88a12 12 0 0 1-12 12H40a12 12 0 0 1-12-12v-88a12 12 0 0 1 12-12zm60 18a10 10 0 0 0-10 10v38a10 10 0 0 0 20 0v-38a10 10 0 0 0-10-10zm0 62a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></svg>
+  <h1>YOU HAVE<br>BEEN HACKED</h1>
+  <p id="boomdev">Your device is under remote control.</p>
+</section>
+
+<section id="reveal" class="scr"><div class="box">
+  <h1>Relax, you're <em>safe</em>.<br>This was a simulation.</h1>
+  <p>Nothing was taken, installed or saved. Your IP address is visible to every website you open, and this page simply showed it to you.</p>
+  <p><b style="color:#fff">But you scanned a QR code without knowing where it led.</b> A real attacker could have sent you to a fake login, a harmful download or a payment scam.</p>
+  <ol>
+    <li><b>Don't scan QR codes</b> you weren't expecting.</li>
+    <li><b>Check the link</b> before opening it.</li>
+    <li><b>Never enter passwords or card details</b> after scanning a QR code.</li>
+    <li><b>Report anything suspicious</b> to your IT or security team.</li>
+  </ol>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const show=id=>{document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));$('#'+id).classList.add('on')};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+let ac,out;
+function initAudio(){try{ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=.35;out.connect(ac.destination);ac.resume()}catch(e){ac=null}}
+function tone(f,d,type='sine',v=.15,t0=0,to){if(!ac)return;const t=ac.currentTime+t0,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.02)}
+const key=()=>tone(1500,.02,'square',.025);
+const blip=()=>tone(880,.07,'sine',.12);
+const hit=()=>tone(110,.35,'sawtooth',.2,0,45);
+const alarm=()=>{for(let i=0;i<3;i++){tone(650,.3,'sawtooth',.12,i*.6,1300);tone(1300,.3,'sawtooth',.12,i*.6+.3,650)}};
+
+function glitch(){const f=$('#flash');f.style.transition='none';f.style.opacity=.6;requestAnimationFrame(()=>{f.style.transition='opacity .4s';f.style.opacity=0});document.body.classList.remove('glitch');void document.body.offsetWidth;document.body.classList.add('glitch');hit();buzz(60)}
+
+function device(){
+  const ua=navigator.userAgent;let os='Unknown',dev='Device',br='Browser';
+  if(/iPhone/.test(ua)){dev='iPhone';const m=ua.match(/OS (\d+)_(\d+)/);os='iOS '+(m?m[1]+'.'+m[2]:'')}
+  else if(/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)){dev='iPad';os='iPadOS'}
+  else if(/Android/.test(ua)){const m=ua.match(/Android ([\d.]+)/);os='Android '+(m?m[1]:'');dev=/Mobile/.test(ua)?'Android phone':'Android tablet'}
+  else if(/Windows/.test(ua)){dev='Windows PC';os='Windows'}
+  else if(/Macintosh/.test(ua)){dev='Mac';os='macOS'}
+  else if(/Linux/.test(ua)){dev='Linux computer';os='Linux'}
+  if(/Edg\//.test(ua))br='Edge';else if(/SamsungBrowser/.test(ua))br='Samsung Internet';else if(/CriOS|Chrome\//.test(ua))br='Chrome';else if(/FxiOS|Firefox/.test(ua))br='Firefox';else if(/Safari/.test(ua))br='Safari';
+  return {dev,os,br,ip:'Hidden'};
+}
+
+async function type(lines){
+  const log=$('#log');log.innerHTML='';
+  for(const [txt,cls] of lines){
+    const d=document.createElement('div');d.className=(cls||'')+' cur';log.appendChild(d);
+    let n=0;for(const ch of txt){d.textContent+=ch;if(ch!==' '&&n++%2===0)key();await wait(12)}
+    d.classList.remove('cur');await wait(120);
+  }
+}
+
+async function run(){
+  $('#go').disabled=true;initAudio();
+  const D=device();
+  const ipP=Promise.race([
+    fetch('https://api.ipify.org?format=json').then(r=>r.json()).then(j=>j.ip),
+    wait(3500).then(()=>null)
+  ]).catch(()=>null).then(ip=>{if(ip)D.ip=ip});
+  glitch();show('term');
+  await type([
+    ['> QR code payload running...','w'],
+    ['> connecting to remote server... OK'],
+    ['> bypassing security... OK'],
+    [`> target: ${D.dev}`,'w'],
+  ]);
+  await wait(250);glitch();
+
+  await ipP;
+  show('info');
+  const items=[['Device',D.dev],['System',D.os],['Browser',D.br],['IP address',D.ip]];
+  const c=$('#cards');c.innerHTML=items.map(()=>'<div class="card"><b></b><span></span></div>').join('');
+  const els=[...c.children];
+  for(let i=0;i<items.length;i++){els[i].querySelector('b').textContent=items[i][0];els[i].querySelector('span').textContent=items[i][1];els[i].classList.add('on');blip();await wait(380)}
+  await wait(700);glitch();
+
+  show('take');
+  const targets=['Contacts','Photos','Messages','Passwords','Banking apps'];
+  const st=$('#steal');let p=0;
+  for(let i=0;i<targets.length;i++){
+    const row=document.createElement('div'),a=document.createElement('span'),b=document.createElement('em');
+    a.textContent='> '+targets[i];b.textContent='copying...';row.append(a,b);st.prepend(row);
+    const goal=(i+1)*20;
+    while(p<goal){p+=2;$('#pct').textContent=p+'%';$('#fill').style.width=p+'%';await wait(30)}
+    b.textContent='STOLEN';tone(240,.1,'square',.08);buzz(30);
+  }
+  await wait(300);
+
+  show('boom');$('#boomdev').textContent=`Your ${D.dev} is under remote control.`;
+  glitch();alarm();buzz([250,100,250]);
+  const bm=$('#boom');let k=0;const iv=setInterval(()=>bm.classList.toggle('inv'),300);
+  await wait(2600);clearInterval(iv);bm.classList.remove('inv');
+  await wait(600);
+
+  tone(523,.15,'sine',.12);tone(659,.15,'sine',.12,.13);tone(784,.25,'sine',.12,.26);
+  show('reveal');
+}
+$('#go').addEventListener('click',run);
+}
+</script>
+</body>
+</html>
