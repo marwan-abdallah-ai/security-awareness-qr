@@ -56,6 +56,9 @@ h2{font:800 clamp(22px,7vw,32px)/1.05 Archivo,sans-serif;font-stretch:112%;margi
 #reveal ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 #reveal li{background:#151a21;border-left:4px solid var(--red);padding:12px 14px;border-radius:6px;font-size:15px}
 #reveal li b{color:#fff}
+#reveal .box{text-align:center;align-items:center;margin:auto}
+#reveal .big{font-size:20px;color:#fff;font-weight:600}
+#reveal .big span{color:#ff6b6b;font-style:italic}
 
 #flash{position:fixed;inset:0;background:#f00;opacity:0;pointer-events:none;z-index:9}
 .glitch{animation:gl .2s steps(2) 2}
@@ -95,15 +98,9 @@ h2{font:800 clamp(22px,7vw,32px)/1.05 Archivo,sans-serif;font-stretch:112%;margi
 </section>
 
 <section id="reveal" class="scr"><div class="box">
-  <h1>Relax, you're <em>safe</em>.<br>This was a simulation.</h1>
-  <p>Nothing was taken, installed or saved. Your IP address is visible to every website you open, and this page simply showed it to you.</p>
-  <p><b style="color:#fff">But you scanned a QR code without knowing where it led.</b> A real attacker could have sent you to a fake login, a harmful download or a payment scam.</p>
-  <ol>
-    <li><b>Don't scan QR codes</b> you weren't expecting.</li>
-    <li><b>Check the link</b> before opening it.</li>
-    <li><b>Never enter passwords or card details</b> after scanning a QR code.</li>
-    <li><b>Report anything suspicious</b> to your IT or security team.</li>
-  </ol>
+  <h1>Relax, you're <em>safe</em>.</h1>
+  <p class="big">Don't worry, Marwan is not going to hack you.<br><span>...this time.</span></p>
+  <p>But you just scanned a random QR code. Next time, maybe don't.</p>
 </div></section>
 
 <script>
