@@ -59,8 +59,8 @@ h2{font:800 clamp(22px,7vw,32px)/1.05 Archivo,sans-serif;font-stretch:112%;margi
 #reveal .box{text-align:center;align-items:center;margin:auto}
 #reveal .big{font-size:20px;color:#fff;font-weight:600}
 #reveal .big span{color:#ff6b6b;font-style:italic}
-#reveal .nod{width:min(88vw,400px);aspect-ratio:854/352;overflow:hidden;border-radius:14px;box-shadow:0 8px 30px #0008;background:#000}
-#reveal .nod video{display:block;width:100%;height:auto;margin-top:-7.494%}
+#reveal .nod{width:min(88vw,400px);aspect-ratio:854/296;overflow:hidden;border-radius:14px;box-shadow:0 8px 30px #0008;background:#000}
+#reveal .nod video{display:block;width:100%;height:auto;margin-top:-10.773%}
 
 #flash{position:fixed;inset:0;background:#f00;opacity:0;pointer-events:none;z-index:9}
 .glitch{animation:gl .2s steps(2) 2}
@@ -113,7 +113,7 @@ const show=id=>{document.querySelectorAll('.scr').forEach(s=>s.classList.remove(
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
 let ac,out;
-function initAudio(){try{ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=.35;out.connect(ac.destination);ac.resume()}catch(e){ac=null}}
+function initAudio(){try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch(e){}try{ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=.35;out.connect(ac.destination);ac.resume()}catch(e){ac=null}}
 function tone(f,d,type='sine',v=.15,t0=0,to){if(!ac)return;const t=ac.currentTime+t0,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.02)}
 const key=()=>tone(1500,.02,'square',.025);
 const blip=()=>tone(880,.07,'sine',.12);
