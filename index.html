@@ -59,7 +59,8 @@ h2{font:800 clamp(22px,7vw,32px)/1.05 Archivo,sans-serif;font-stretch:112%;margi
 #reveal .box{text-align:center;align-items:center;margin:auto}
 #reveal .big{font-size:20px;color:#fff;font-weight:600}
 #reveal .big span{color:#ff6b6b;font-style:italic}
-#reveal .nod{width:min(88vw,400px);height:auto;aspect-ratio:854/480;border-radius:14px;box-shadow:0 8px 30px #0008;background:#000}
+#reveal .nod{width:min(88vw,400px);aspect-ratio:854/352;overflow:hidden;border-radius:14px;box-shadow:0 8px 30px #0008;background:#000}
+#reveal .nod video{display:block;width:100%;height:auto;margin-top:-7.494%}
 
 #flash{position:fixed;inset:0;background:#f00;opacity:0;pointer-events:none;z-index:9}
 .glitch{animation:gl .2s steps(2) 2}
@@ -99,7 +100,7 @@ h2{font:800 clamp(22px,7vw,32px)/1.05 Archivo,sans-serif;font-stretch:112%;margi
 
 <section id="reveal" class="scr"><div class="box">
   <h1>Relax, you're <em>safe</em>.</h1>
-  <video class="nod" id="vid" src="safe.mp4" loop playsinline preload="auto"></video>
+  <div class="nod"><video id="vid" src="safe.mp4" muted loop playsinline preload="auto"></video></div>
   <p class="big">Don't worry, Marwan is not going to hack you.<br><span>...this time.</span></p>
   <p>But you just scanned a random QR code. Next time, maybe don't.</p>
 </div></section>
@@ -144,7 +145,6 @@ async function type(lines){
 
 async function run(){
   $('#go').disabled=true;initAudio();
-  const v=$('#vid');try{v.muted=true;const pr=v.play();pr&&pr.then(()=>{v.pause();v.currentTime=0;v.muted=false}).catch(()=>{})}catch(e){}
   const D=device();
   const ipP=Promise.race([
     fetch('https://api.ipify.org?format=json').then(r=>r.json()).then(j=>j.ip),
@@ -187,7 +187,7 @@ async function run(){
 
   tone(523,.15,'sine',.12);tone(659,.15,'sine',.12,.13);tone(784,.25,'sine',.12,.26);
   show('reveal');
-  v.currentTime=0;v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
+  const v=$('#vid');v.muted=true;v.currentTime=0;v.play().catch(()=>{});
 }
 $('#go').addEventListener('click',run);
 }
